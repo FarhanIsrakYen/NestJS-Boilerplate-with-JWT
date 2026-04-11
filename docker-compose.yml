@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: grocery-booking-postgres
+    restart: unless-stopped
+    ports:
+      - '${DB_PORT:-5432}:5432'
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_DB=${POSTGRES_DB:-grocery_booking}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - grocery-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: grocery-booking-redis
+    restart: unless-stopped
+    ports:
+      - '${REDIS_PORT:-6379}:6379'
+    volumes:
+      - redis-data:/data
+    networks:
+      - grocery-network
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  grocery-network:
+    driver: bridge
